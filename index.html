@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homevest - Недвижимость</title>
+    <meta name="description" content="Найдите дом своей мечты с Homevest. Просматривайте объекты, рассчитывайте ипотеку и получайте профессиональные услуги.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="shared-data.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#1f8ef1", // Основной цвет: синий
+                        secondary: "#0f766e", // Акцентный цвет: бирюзовый
+                        accent: "#f59e0b", // Дополнительный акцент: янтарный
+                        'bg-light': '#f9fafb', // Светлый фон
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)',
+                        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(17, 24, 39, 0.7); 
+            z-index: 1000;
+            align-items: center; 
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-bg-light pb-20">
+    <main class="container mx-auto px-4 py-6">
+        <section id="home" class="section active">
+            <div class="text-center mb-10 bg-white p-6 rounded-3xl shadow-lg border-t-4 border-primary">
+                <h1 class="text-4xl font-extrabold text-primary mb-2">Homevest 🔑</h1>
+                <p class="text-gray-700 mb-6 font-medium">Найдите Дом Вашей Мечты Уже Сегодня</p>
+                <button class="bg-secondary text-white px-8 py-3 rounded-full font-semibold text-lg hover:bg-teal-700 transition duration-300 transform hover:scale-105" onclick="showSection('listings')">
+                    Просмотреть Объекты 
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-5 mb-8 border border-gray-100">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Быстрый Поиск <span class="text-primary">🔍</span></h2>
+                <div class="space-y-4">
+                    <input type="text" placeholder="Город, Район или Адрес" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary transition duration-150">
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Макс. Цена ($)</label>
+                        <input type="range" id="maxPrice" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" min="50000" max="1000000" step="10000" value="500000">
+                        <div class="flex justify-between text-xs text-primary font-bold mt-1">
+                            <span>$50,000</span>
+                            <span>$1,000,000</span>
+                        </div>
+                        <p class="text-center text-sm text-gray-600 mt-1">Текущая: <span id="maxPriceValue">$500,000</span></p>
+                    </div>
+
+                    <select class="w-full p-3 border border-gray-300 rounded-xl bg-white focus:ring-primary focus:border-primary transition duration-150">
+                        <option>Любое количество комнат</option>
+                        <option>1+ Комната</option>
+                        <option>2+ Комнаты</option>
+                        <option>3+ Комнаты</option>
+                    </select>
+                </div>
+                <button class="w-full bg-primary text-white py-3 rounded-xl font-semibold mt-5 hover:bg-blue-600 transition duration-300">
+                    Искать Недвижимость
+                </button>
+            </div>
+            
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b-2 border-primary/20 pb-2"> Рекомендованные Объекты</h2>
+                <div class="flex overflow-x-auto gap-4 pb-4" id="featuredProperties">
+                    <!-- Bu joy JavaScript orqali to'ldiriladi -->
+                </div>
+                <button class="w-full bg-secondary text-white py-4 rounded-xl font-semibold hover:bg-teal-700 transition duration-300 mt-6 shadow-md" onclick="showSection('listings')">
+                    Посмотреть Все Объекты
+                </button>
+            </div>
+        </section>
+
+        <section id="listings" class="section">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-primary/20 pb-2">Все Предложения 🏘️</h2>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-5 mb-8 border border-gray-100">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">Фильтры</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <select class="p-3 border border-gray-300 rounded-xl bg-white text-gray-700">
+                        <option>Все Города</option>
+                        <option>Ташкент</option>
+                        <option>Самарканд</option>
+                        <option>Бухара</option>
+                    </select>
+                    <select class="p-3 border border-gray-300 rounded-xl bg-white text-gray-700">
+                        <option>Все Типы</option>
+                        <option>Квартира</option>
+                        <option>Дом</option>
+                        <option>Пентхаус</option>
+                    </select>
+                    
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Ценовой Диапазон</label>
+                        <input type="range" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" min="50000" max="1000000" step="50000">
+                        <div class="flex justify-between text-xs text-primary font-bold mt-1">
+                            <span>$50K</span>
+                            <span>$1M</span>
+                        </div>
+                    </div>
+                    
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Площадь (м²)</label>
+                        <input type="range" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" min="50" max="500" step="10">
+                        <div class="flex justify-between text-xs text-secondary font-bold mt-1">
+                            <span>50 м²</span>
+                            <span>500 м²</span>
+                        </div>
+                    </div>
+                    <button class="col-span-2 bg-accent text-white py-3 rounded-xl font-semibold mt-2 hover:bg-amber-600 transition">Применить Фильтры</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4" id="allProperties">
+                <!-- Bu joy JavaScript orqali to'ldiriladi -->
+            </div>
+        </section>
+
+        <section id="services" class="section">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-primary/20 pb-2">Наши Услуги 💼</h2>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="service-card bg-white rounded-2xl shadow-lg p-5 text-center border-t-4 border-primary hover:shadow-xl transition duration-300">
+                    <div class="w-14 h-14 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl">💵</span>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Продажа</h3>
+                    <p class="text-gray-600 text-sm mb-3">Максимизация стоимости Вашей собственности.</p>
+                    <button class="w-full bg-primary/90 text-white py-2 rounded-lg text-sm hover:bg-primary transition" onclick="openServiceModal('selling')">Узнать Больше</button>
+                </div>
+                
+                <div class="service-card bg-white rounded-2xl shadow-lg p-5 text-center border-t-4 border-secondary hover:shadow-xl transition duration-300">
+                    <div class="w-14 h-14 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl">🤝</span>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Аренда</h3>
+                    <p class="text-gray-600 text-sm mb-3">Подбор идеальных арендаторов и управление.</p>
+                    <button class="w-full bg-secondary/90 text-white py-2 rounded-lg text-sm hover:bg-secondary transition" onclick="openServiceModal('renting')">Узнать Больше</button>
+                </div>
+                
+                <div class="service-card bg-white rounded-2xl shadow-lg p-5 text-center border-t-4 border-accent hover:shadow-xl transition duration-300">
+                    <div class="w-14 h-14 bg-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl">💰</span>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Инвестиции</h3>
+                    <p class="text-gray-600 text-sm mb-3">Выгодные инвестиции в недвижимость.</p>
+                    <button class="w-full bg-accent/90 text-white py-2 rounded-lg text-sm hover:bg-accent transition" onclick="openServiceModal('investment')">Узнать Больше</button>
+                </div>
+                
+                <div class="service-card bg-white rounded-2xl shadow-lg p-5 text-center border-t-4 border-primary hover:shadow-xl transition duration-300">
+                    <div class="w-14 h-14 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl">📜</span>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Юридическая поддержка</h3>
+                    <p class="text-gray-600 text-sm mb-3">Полное юридическое сопровождение сделок.</p>
+                    <button class="w-full bg-primary/90 text-white py-2 rounded-lg text-sm hover:bg-primary transition" onclick="openServiceModal('legal')">Узнать Больше</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="mortgage" class="section">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-primary/20 pb-2">Ипотека и Кредиты 🏦</h2>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Калькулятор Ежемесячного Платежа</h3>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label for="loanAmount" class="block text-sm font-medium text-gray-700 mb-1">Сумма Кредита ($)</label>
+                        <input type="number" id="loanAmount" placeholder="300000" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-secondary focus:border-secondary transition" value="300000">
+                    </div>
+                    <div>
+                        <label for="interestRate" class="block text-sm font-medium text-gray-700 mb-1">Процентная Ставка (%)</label>
+                        <input type="number" id="interestRate" placeholder="4.5" step="0.1" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-secondary focus:border-secondary transition" value="4.5">
+                    </div>
+                    <div>
+                        <label for="loanTerm" class="block text-sm font-medium text-gray-700 mb-1">Срок Кредита (Лет)</label>
+                        <input type="number" id="loanTerm" placeholder="30" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-secondary focus:border-secondary transition" value="30">
+                    </div>
+                    <button class="w-full bg-secondary text-white py-3 rounded-xl font-semibold hover:bg-teal-700 transition shadow-md" onclick="calculateMortgage()">
+                        Рассчитать Платеж
+                    </button>
+                    <div id="mortgageResult" class="text-center font-bold text-lg text-primary pt-3 hidden"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Наши Банковские Партнеры </h3>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="p-3 text-center border-2 border-gray-100 rounded-xl bg-gray-50">
+                        <div class="w-12 h-12 bg-primary/20 rounded-full mx-auto mb-2 flex items-center justify-center text-primary text-xl font-bold"><img src="../dad/img/trasbank.png" alt=""></div>
+                        <p class="text-xs font-semibold text-gray-700">Trast Bank</p>
+                    </div>
+                    <div class="p-3 text-center border-2 border-gray-100 rounded-xl bg-gray-50">
+                        <div class="w-12 h-12 bg-secondary/20 rounded-full mx-auto mb-2 flex items-center justify-center text-secondary text-xl font-bold"><img src="../dad/img/infin.png" alt=""></div>
+                        <p class="text-xs font-semibold text-gray-700">Infin Bank</p>
+                    </div>
+                    <div class="p-3 text-center border-2 border-gray-100 rounded-xl bg-gray-50">
+                        <div class="w-12 h-12 bg-accent/20 rounded-full mx-auto mb-2 flex items-center justify-center text-accent text-xl font-bold"><img src="../dad/img/Без названия.png" alt=""></div>
+                        <p class="text-xs font-semibold text-gray-700">Hayot Bank</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="section">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-primary/20 pb-2">Свяжитесь с Нами </h2>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 border border-gray-100">
+                <h3 class="text-xl font-bold text-primary mb-4">Контактная Информация</h3>
+                <div class="space-y-4 mb-6">
+                    <p class="flex items-center text-gray-700">
+                        <span class="w-6 text-secondary text-xl">📞</span>
+                        <span class="font-bold text-lg">+998 99 127 54 54</span>
+                    </p>
+                    <p class="flex items-center text-gray-700">
+                        <span class="w-6 text-secondary text-xl">📞</span>
+                        <span class="font-bold text-lg">+998 99 128 54 54</span>
+                    </p>
+                    <p class="flex items-center text-gray-700">
+                        <span class="w-6 text-primary text-xl">📧</span>
+                        <span class="font-medium">info@homevest.uz</span>
+                    </p>
+                    <p class="flex items-start text-gray-700">
+                        <span class="w-6 text-primary text-xl flex-shrink-0 mt-0.5">📍</span>
+                        <span class="font-medium">Узбекистан, г. Ташкент, ул. Основная, 1.</span>
+                    </p>
+                </div>
+                
+                <h3 class="text-lg font-bold text-gray-800 mb-3 border-t pt-4">Наше Местоположение</h3>
+                <div class="rounded-xl overflow-hidden border-2 border-gray-200 shadow-soft">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d191885.64536750014!2d69.11218579294273!3d41.31427506929944!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38ae8b0cc379e9c3%3A0xa5a9323b4aa5cb98!2z0KLRgNC-0YDQuNGI0LAsINCX0JbQuNC-0L3RgdC40Y8!5e0!3m2!1sru!2suy!4v1717326000000!5m2!1sru!2suy" 
+                        width="100%" 
+                        height="200" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        class="w-full h-48"
+                    ></iframe>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 border border-gray-100">
+                <form id="contactForm" class="space-y-5">
+                    <h3 class="text-xl font-bold text-secondary">Отправить Сообщение</h3>
+                    <div>
+                        <label for="contactName" class="block text-sm font-medium text-gray-700 mb-1">Имя *</label>
+                        <input type="text" id="contactName" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-primary focus:border-primary transition" required>
+                    </div>
+                    <div>
+                        <label for="contactPhone" class="block text-sm font-medium text-gray-700 mb-1">Телефон *</label>
+                        <input type="tel" id="contactPhone" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-primary focus:border-primary transition" required placeholder="+998 XX YYY YY YY">
+                    </div>
+                    <div>
+                        <label for="contactMessage" class="block text-sm font-medium text-gray-700 mb-1">Сообщение *</label>
+                        <textarea id="contactMessage" rows="4" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:ring-primary focus:border-primary transition" required></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-primary text-white py-3 rounded-xl font-semibold hover:bg-blue-600 transition shadow-md">
+                        Отправить
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 w-full bg-white shadow-xl flex justify-around py-3 border-t border-gray-100 z-50">
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('home')">
+            <span class="text-2xl text-primary">🏠</span>
+            <span class="text-xs font-semibold mt-1">Главная</span>
+        </button>
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('listings')">
+            <span class="text-2xl text-gray-500">🏢</span>
+            <span class="text-xs font-medium mt-1">Объекты</span>
+        </button>
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('services')">
+            <span class="text-2xl text-gray-500">🛠️</span>
+            <span class="text-xs font-medium mt-1">Услуги</span>
+        </button>
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('mortgage')">
+            <span class="text-2xl text-gray-500">💳</span>
+            <span class="text-xs font-medium mt-1">Ипотека</span>
+        </button>
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('contact')">
+            <span class="text-2xl text-gray-500">📞</span>
+            <span class="text-xs font-medium mt-1">Контакты</span>
+        </button>
+    </nav>
+
+    <div id="propertyModal" class="modal">
+        <div class="bg-white rounded-3xl m-4 p-6 max-w-sm w-full shadow-lg">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-2xl font-bold text-gray-800" id="modalTitle">Детали Объекта</h3>
+                <button class="text-3xl text-gray-500 hover:text-gray-900 transition" onclick="closeModal('propertyModal')">×</button>
+            </div>
+            <img id="modalImage" src="" alt="Объект" class="w-full h-56 object-cover rounded-xl mb-4 border border-gray-100" loading="lazy">
+            <div class="space-y-3 mb-6">
+                <p class="text-primary font-extrabold text-2xl" id="modalPrice"></p>
+                <p class="text-gray-700 font-medium text-lg" id="modalLocation"></p>
+                <p class="text-secondary font-semibold text-sm border-l-4 border-secondary pl-2" id="modalDetails"></p>
+                <p class="text-gray-600 text-sm italic pt-2 border-t" id="modalDescription"></p>
+            </div>
+            <div class="text-center bg-gray-50 p-3 rounded-lg mb-4 border border-gray-200">
+                <p class="text-sm font-semibold text-gray-700">Свяжитесь с нами по телефону:</p>
+                <p class="text-lg font-bold text-secondary">+998 99 127 54 54</p>
+            </div>
+            <button class="w-full bg-secondary text-white py-3 rounded-xl font-semibold hover:bg-teal-700 transition" onclick="openContactForm()">
+                Связаться с Агентом
+            </button>
+        </div>
+    </div>
+
+    <div id="serviceModal" class="modal">
+        <div class="bg-white rounded-3xl m-4 p-6 max-w-sm w-full shadow-lg">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-2xl font-bold text-gray-800" id="serviceModalTitle">Детали Услуги</h3>
+                <button class="text-3xl text-gray-500 hover:text-gray-900 transition" onclick="closeModal('serviceModal')">×</button>
+            </div>
+            <p class="text-gray-700 mb-6 text-base" id="serviceModalDescription"></p>
+            <button class="w-full bg-primary text-white py-3 rounded-xl font-semibold hover:bg-blue-600 transition" onclick="closeModal('serviceModal')">
+                Закрыть
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Services data
+        const services = {
+            selling: { title: "Услуги Продажи", description: "Наша команда поможет Вам максимизировать стоимость Вашей недвижимости с помощью профессиональной подготовки, маркетинга и переговоров. Мы берем на себя все: от размещения до успешного закрытия сделки." },
+            renting: { title: "Услуги Аренды", description: "Быстро найдите идеальных арендаторов с помощью наших комплексных услуг по аренде. Мы занимаемся проверкой арендаторов, составлением договоров аренды и управлением недвижимостью." },
+            investment: { title: "Инвестиционные Услуги", description: "Стратегии разумного инвестирования в недвижимость с детальным анализом рынка и управлением портфелем. Мы помогаем Вам приумножить капитал через недвижимость." },
+            legal: { title: "Юридическая Поддержка", description: "Полное юридическое сопровождение всех Ваших сделок с недвижимостью. Наши юристы гарантируют гладкое и соответствующее нормам оформление документации и процессов." }
+        };
+
+        // Navigation Functions
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Agar "listings" bo'lsa, yangilash
+            if (sectionId === 'listings') {
+                refreshPropertiesList();
+            }
+            
+            // Update active nav button
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.querySelector('span:first-child').classList.remove('text-primary');
+                btn.querySelector('span:first-child').classList.add('text-gray-500');
+            });
+            const activeBtn = document.querySelector(`nav button[onclick="showSection('${sectionId}')"]`);
+            if (activeBtn) {
+                activeBtn.querySelector('span:first-child').classList.remove('text-gray-500');
+                activeBtn.querySelector('span:first-child').classList.add('text-primary');
+            }
+        }
+
+        // Mahsulotlarni yangilash funksiyasi
+        function refreshProperties() {
+            const properties = getAllProducts();
+            
+            // Asosiy sahifadagi tavsiya etilgan obyektlarni yangilash
+            const featuredContainer = document.getElementById('featuredProperties');
+            if (featuredContainer) {
+                featuredContainer.innerHTML = '';
+                properties.slice(0, 3).forEach(property => {
+                    featuredContainer.innerHTML += `
+                        <div class="property-card min-w-[300px] bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 transform hover:scale-[1.02] transition duration-300 cursor-pointer">
+                            <img src="${property.image}" alt="${property.title}" class="w-full h-48 object-cover" loading="lazy">
+                            <div class="p-4">
+                                <h3 class="font-bold text-lg truncate">${property.title}</h3>
+                                <p class="text-primary font-extrabold text-xl my-1">${property.price} $</p>
+                                <p class="text-gray-600 text-sm">📍 ${property.location}</p>
+                                <p class="text-gray-500 text-xs mt-1">${property.details}</p>
+                                <button class="w-full bg-primary text-white py-2 rounded-lg mt-3 hover:bg-blue-600 transition" onclick="openPropertyModal(${property.id})">Подробнее</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // Barcha obyektlar ro'yxatini yangilash
+        function refreshPropertiesList() {
+            const properties = getAllProducts();
+            const listingsContainer = document.getElementById('allProperties');
+            if (listingsContainer) {
+                listingsContainer.innerHTML = '';
+                properties.forEach(property => {
+                    listingsContainer.innerHTML += `
+                        <div class="property-card bg-white rounded-2xl shadow-soft overflow-hidden border border-gray-100">
+                            <img src="${property.image}" alt="${property.title}" class="w-full h-36 object-cover" loading="lazy">
+                            <div class="p-3">
+                                <h3 class="font-bold text-base truncate">${property.title}</h3>
+                                <p class="text-primary font-extrabold text-lg my-1">$${property.price}</p>
+                                <p class="text-gray-600 text-xs">📍 ${property.location}</p>
+                                <p class="text-gray-500 text-xs mt-1">${property.details}</p>
+                                <button class="w-full bg-primary text-white py-2 rounded-lg mt-3 text-sm hover:bg-blue-600 transition" onclick="openPropertyModal(${property.id})">Подробнее</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // Modal Functions
+        function openPropertyModal(propertyId) {
+            const property = getProductById(propertyId);
+            if (property) {
+                document.getElementById('modalTitle').textContent = property.title;
+                document.getElementById('modalPrice').textContent = property.price + ' $';
+                document.getElementById('modalLocation').textContent = property.location;
+                document.getElementById('modalDetails').textContent = property.details;
+                document.getElementById('modalDescription').textContent = property.description;
+                document.getElementById('modalImage').src = property.image;
+                document.getElementById('propertyModal').classList.add('active');
+            }
+        }
+
+        function openServiceModal(serviceId) {
+            const service = services[serviceId];
+            if (service) {
+                document.getElementById('serviceModalTitle').textContent = service.title;
+                document.getElementById('serviceModalDescription').textContent = service.description;
+                document.getElementById('serviceModal').classList.add('active');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function openContactForm() {
+            closeModal('propertyModal');
+            showSection('contact');
+        }
+
+        // Mortgage Calculator
+        function calculateMortgage() {
+            const loanAmount = parseFloat(document.getElementById('loanAmount').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const loanTerm = parseFloat(document.getElementById('loanTerm').value);
+
+            const resultElement = document.getElementById('mortgageResult');
+            resultElement.classList.add('hidden');
+            resultElement.textContent = '';
+
+            if (!loanAmount || !interestRate || !loanTerm || loanAmount <= 0 || interestRate < 0 || loanTerm <= 0) {
+                alert("Пожалуйста, заполните все поля корректными числами для расчета платежа.");
+                return;
+            }
+
+            const monthlyRate = interestRate / 100 / 12;
+            const numberOfPayments = loanTerm * 12;
+            let monthlyPayment;
+
+            if (monthlyRate === 0) {
+                monthlyPayment = loanAmount / numberOfPayments;
+            } else {
+                monthlyPayment = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments) / (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+            }
+
+            resultElement.textContent = `Ваш ежемесячный платеж: $${monthlyPayment.toFixed(2)}`;
+            resultElement.classList.remove('hidden');
+        }
+
+        // Contact Form Validation
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('contactName').value.trim();
+            const phone = document.getElementById('contactPhone').value.replace(/\D/g, '');
+            const message = document.getElementById('contactMessage').value.trim();
+
+            if (!name || !phone || !message) {
+                alert("Пожалуйста, заполните все обязательные поля, отмеченные *.");
+                return;
+            }
+
+            if (phone.length < 9) {
+                alert("Пожалуйста, введите действительный номер телефона (минимум 9 цифр).");
+                return;
+            }
+
+            alert("🎉 Ваше сообщение успешно отправлено! Мы свяжемся с Вами в ближайшее время.");
+            this.reset();
+        });
+
+        // Home page max price slider value display
+        const maxPrice = document.getElementById('maxPrice');
+        const maxPriceValue = document.getElementById('maxPriceValue');
+
+        if (maxPrice && maxPriceValue) {
+            const updateValue = () => {
+                maxPriceValue.textContent = `$${new Intl.NumberFormat('en-US').format(maxPrice.value)}`;
+            };
+
+            maxPrice.addEventListener('input', updateValue);
+            updateValue();
+        }
+
+        // Sahifa yuklanganda ma'lumotlarni yangilash
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshProperties();
+            refreshPropertiesList();
+            showSection('home');
+        });
+    </script>
+</body>
+</html>
