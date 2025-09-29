@@ -294,25 +294,29 @@
     </main>
 
     <nav class="fixed bottom-0 left-0 right-0 w-full bg-white shadow-xl flex justify-around py-3 border-t border-gray-100 z-50">
-        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('home')">
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/6" onclick="showSection('home')">
             <span class="text-2xl text-primary">🏠</span>
             <span class="text-xs font-semibold mt-1">Главная</span>
         </button>
-        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('listings')">
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/6" onclick="showSection('listings')">
             <span class="text-2xl text-gray-500">🏢</span>
             <span class="text-xs font-medium mt-1">Объекты</span>
         </button>
-        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('services')">
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/6" onclick="showSection('services')">
             <span class="text-2xl text-gray-500">🛠️</span>
             <span class="text-xs font-medium mt-1">Услуги</span>
         </button>
-        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('mortgage')">
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/6" onclick="showSection('mortgage')">
             <span class="text-2xl text-gray-500">💳</span>
             <span class="text-xs font-medium mt-1">Ипотека</span>
         </button>
-        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/5" onclick="showSection('contact')">
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/6" onclick="showSection('contact')">
             <span class="text-2xl text-gray-500">📞</span>
             <span class="text-xs font-medium mt-1">Контакты</span>
+        </button>
+        <button class="flex flex-col items-center p-2 rounded-xl transition duration-150 hover:bg-gray-100 w-1/6" onclick="window.location.href='login.html'">
+            <span class="text-2xl text-gray-500">🔑</span>
+            <span class="text-xs font-medium mt-1">Войти</span>
         </button>
     </nav>
 
@@ -378,7 +382,7 @@
                 btn.querySelector('span:first-child').classList.remove('text-primary');
                 btn.querySelector('span:first-child').classList.add('text-gray-500');
             });
-            const activeBtn = document.querySelector(`nav button[onclick="showSection('${sectionId}')"]`);
+            const activeBtn = document.querySelector(`nav button[onclick="showSection('${sectionId}')"]`) || document.querySelector(`nav button[onclick="window.location.href='login.html'"]`);
             if (activeBtn) {
                 activeBtn.querySelector('span:first-child').classList.remove('text-gray-500');
                 activeBtn.querySelector('span:first-child').classList.add('text-primary');
